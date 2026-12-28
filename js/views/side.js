@@ -1,117 +1,117 @@
-import{useEffect as A,useMemo as J,useRef as te,useState as g}from"preact/hooks";import{html as s,Icon as k,IconButton as b,Button as h,Chip as ie,Segmented as ke,Field as I,Empty as Q,useAsync as E,useAction as ae,toast as ne,toastError as q,confirmDialog as we}from"../ui/kit.js";import{VoiceCapture as Ce}from"../ui/capture.js";import{get as T,post as le,patch as xe,del as Se,blobUrl as oe,runIdOf as Te}from"../lib/api.js";import{useStore as V,setState as B,getState as Re}from"../lib/store.js";import{navigate as x,back as P}from"../lib/router.js";import{timeAgo as ce,clock as F,localNow as Ae,debounce as Ie}from"../lib/util.js";import{applyLook as je,useStudioEvent as D}from"../lib/live.js";import{fx as re}from"../lib/sound.js";import{pickFiles as de,uploadImage as ze,sampleVideoFrames as Oe,uploadFrames as Ee}from"../lib/media.js";import{RENDERERS as Be,WorkoutTimer as Pe}from"./side-renderers.js";import{roundsTimeline as Fe,DEFAULT_NAME as De}from"../lib/voice-intents.js";const Me=[{id:"",label:"Surprise me",icon:"sparkles"},{id:"neon-orbit",label:"Neon Orbit",icon:"orbit"},{id:"crystal-cavern",label:"Crystal Cavern",icon:"gem"},{id:"sky-dash",label:"Sky Dash",icon:"footprints"},{id:"drone-arena",label:"Drone Arena",icon:"plane"},{id:"aurora-silk",label:"Aurora Silk",icon:"waves"}],pe={tutor:"study app",coach:"training app",planner:"planner app",forge:"game",beats:"rhythm game",tournament:"tournament hub",memory:"memory game"};function Z(){const t=V(a=>a.sideCatalog);return A(()=>{t?.length||T("/api/side").then(a=>B({sideCatalog:a.models||[]})).catch(()=>{})},[]),t||[]}function ue(t){return A(()=>{if(t)return document.documentElement.dataset.mood=t.mood==="energetic"?"vibrant":"calm",()=>je()},[t?.id]),""}function Ne({m:t}){return s`<button type="button" class="side-tile" onClick=${()=>x(`/side/${t.id}`)}>
-    <span class="row between" style="position:relative;z-index:1"><span class="t-ic"><${k} name=${t.icon} /></span>${t.sessions?s`<span class="tiny faint mono">${t.sessions}</span>`:null}</span>
-    <b>${t.title}</b><span>${t.tagline}</span>
-  </button>`}function me({sessions:t,catalog:a,empty:e}){if(!t?.length)return e||null;const l=Object.fromEntries(a.map(n=>[n.id,n]));return s`<div class="list">${t.map(n=>{const c=l[n.model]||{};return s`<button type="button" class="item" key=${n.id} onClick=${()=>x(`/side/s/${n.id}`)}>
-      <span class="t-ic"><${k} name=${c.icon||"sparkles"} size="s" /></span>
-      <span class="grow" style="min-width:0"><b class="small ellipsis" style="display:block">${n.title||c.title}</b><span class="tiny faint">${c.title||n.model} · ${ce(n.createdAt)}</span></span>
-      <${k} name="chevron-right" size="s" />
-    </button>`})}</div>`}function is(){const t=Z(),[a,{reload:e}]=E(()=>T("/api/side/sessions?limit=12"),[]),l=J(()=>Ie(()=>{e(),T("/api/side").then(n=>B({sideCatalog:n.models||[]})).catch(()=>{})},500),[e]);return D("side:session",l,[l]),D("side:session:removed",l,[l]),s`<div class="view">
-    <div class="topbar"><${b} icon="arrow-left" title="Back" onClick=${()=>P("/")} /><h2 class="grow">Side Models</h2></div>
+import{useEffect as x,useMemo as Q,useRef as ae,useState as R}from"preact/hooks";import{html as t,Icon as I,IconButton as v,Button as g,Chip as oe,Segmented as Ce,Field as j,Empty as Z,Emblem as V,useAsync as B,useAction as le,useKept as z,forgetKept as xe,noteRecent as Se,forgetRecent as Te,toast as ne,toastError as W,confirmDialog as Re}from"../ui/kit.js";import{VoiceCapture as Ie}from"../ui/capture.js";import{get as S,post as ce,patch as je,del as ze,blobUrl as re,runIdOf as Ae}from"../lib/api.js";import{useStore as _,setState as P,getState as Ee}from"../lib/store.js";import{navigate as w,back as F}from"../lib/router.js";import{timeAgo as de,clock as D,localNow as Oe,debounce as Be}from"../lib/util.js";import{applyLook as Pe,useStudioEvent as M}from"../lib/live.js";import{fx as pe}from"../lib/sound.js";import{pickFiles as me,uploadImage as Fe,sampleVideoFrames as De,uploadFrames as Me}from"../lib/media.js";import{RENDERERS as Ne,WorkoutTimer as Le}from"./side-renderers.js";import{roundsTimeline as Ue,DEFAULT_NAME as qe}from"../lib/voice-intents.js";const Ve=[{id:"",label:"Surprise me",icon:"sparkles"},{id:"neon-orbit",label:"Neon Orbit",icon:"orbit"},{id:"crystal-cavern",label:"Crystal Cavern",icon:"gem"},{id:"sky-dash",label:"Sky Dash",icon:"footprints"},{id:"drone-arena",label:"Drone Arena",icon:"plane"},{id:"aurora-silk",label:"Aurora Silk",icon:"waves"}],ue={tutor:"study app",coach:"training app",planner:"planner app",forge:"game",beats:"rhythm game",tournament:"tournament hub",memory:"memory game"};function X(){const s=_(a=>a.sideCatalog);return x(()=>{s?.length||S("/api/side").then(a=>P({sideCatalog:a.models||[]})).catch(()=>{})},[]),s||[]}function $e(s){return x(()=>{if(s)return document.documentElement.dataset.mood=s.mood==="energetic"?"vibrant":"calm",()=>Pe()},[s?.id]),""}function We({m:s}){return t`<button type="button" class="side-tile" onClick=${()=>w(`/side/${s.id}`)}>
+    <span class="row between" style="position:relative;z-index:1"><${V} icon=${s.icon} size="l" class="tile-em" />${s.sessions?t`<span class="tiny faint mono">${s.sessions}</span>`:null}</span>
+    <b>${s.title}</b><span>${s.tagline}</span>
+  </button>`}function fe({sessions:s,catalog:a,empty:e}){if(!s?.length)return e||null;const n=Object.fromEntries(a.map(o=>[o.id,o]));return t`<div class="list">${s.map(o=>{const r=n[o.model]||{};return t`<button type="button" class="item" key=${o.id} onClick=${()=>w(`/side/s/${o.id}`)}>
+      <${V} icon=${r.icon||"sparkles"} size="m" />
+      <span class="grow" style="min-width:0"><b class="small ellipsis" style="display:block">${o.title||r.title}</b><span class="tiny faint">${r.title||o.model} · ${de(o.createdAt)}</span></span>
+      <${I} name="chevron-right" size="s" />
+    </button>`})}</div>`}function cs(){const s=X(),[a,{reload:e}]=B(()=>S("/api/side/sessions?limit=12"),[]),n=Q(()=>Be(()=>{e(),S("/api/side").then(o=>P({sideCatalog:o.models||[]})).catch(()=>{})},500),[e]);return M("side:session",n,[n]),M("side:session:removed",n,[n]),t`<div class="view">
+    <div class="topbar"><${v} icon="arrow-left" title="Back" onClick=${()=>F("/")} /><h2 class="grow">Side Models</h2></div>
     <p class="muted small" style="margin:-6px 0 24px;max-width:52ch">Ten personal assistants for the rest of your day — study, train, plan, build assets, make beats, fix code, run tournaments and learn faster.</p>
-    ${t.length?s`<div class="grid-tiles">${t.map(n=>s`<${Ne} key=${n.id} m=${n} />`)}</div>`:s`<div class="skeleton" style="height:40vh" />`}
+    ${s.length?t`<div class="grid-tiles">${s.map(o=>t`<${We} key=${o.id} m=${o} />`)}</div>`:t`<div class="skeleton" style="height:40vh" />`}
     <section class="section">
       <div class="section-head"><h3>Recent</h3></div>
-      <${me} sessions=${a?.sessions} catalog=${t} empty=${s`<p class="small faint">Results you create with the assistants appear here.</p>`} />
+      <${fe} sessions=${a?.sessions} catalog=${s} empty=${t`<p class="small faint">Results you create with the assistants appear here.</p>`} />
     </section>
-  </div>`}function K({items:t,onRemove:a}){return t.length?s`<div class="thumbs">${t.map((e,l)=>s`<div class="thumb-img" key=${e.id||l}>
-    <img src=${e.url} alt="" />${e.t!=null?s`<span class="thumb-t">${F(e.t)}</span>`:null}
-    ${a?s`<button type="button" aria-label="Remove" onClick=${()=>a(l)}><${k} name="x" size="s" /></button>`:null}
-  </div>`)}</div>`:null}function Le({projectId:t,file:a,onProject:e,onFile:l}){const n=V(d=>d.projects).filter(d=>d.status!=="building"&&d.mode!=="automation"),[c]=E(()=>t?T(`/api/projects/${t}/files`):Promise.resolve(null),[t]),r=(c?.files||[]).filter(d=>d.text&&/\.(js|mjs|css|html)$/.test(d.path));return s`<div class="col gap">
-    <${I} label="Or diagnose one of your projects">
-      <select class="select" value=${t} onChange=${d=>{e(d.target.value),l("")}}>
+  </div>`}function Y({items:s,onRemove:a}){return s.length?t`<div class="thumbs">${s.map((e,n)=>t`<div class="thumb-img" key=${e.id||n}>
+    <img src=${e.url} alt="" />${e.t!=null?t`<span class="thumb-t">${D(e.t)}</span>`:null}
+    ${a?t`<button type="button" aria-label="Remove" onClick=${()=>a(n)}><${I} name="x" size="s" /></button>`:null}
+  </div>`)}</div>`:null}function _e({projectId:s,file:a,onProject:e,onFile:n}){const o=_(c=>c.projects).filter(c=>c.status!=="building"&&c.mode!=="automation"),[r]=B(()=>s?S(`/api/projects/${s}/files`):Promise.resolve(null),[s]),d=(r?.files||[]).filter(c=>c.text&&/\.(js|mjs|css|html)$/.test(c.path));return t`<div class="col gap">
+    <${j} label="Or diagnose one of your projects">
+      <select class="select" value=${s} onChange=${c=>{e(c.target.value),n("")}}>
         <option value="">— None (use the code above) —</option>
-        ${n.map(d=>s`<option value=${d.id}>${d.name}</option>`)}
+        ${o.map(c=>t`<option value=${c.id}>${c.name}</option>`)}
       </select>
-    </${I}>
-    ${t?s`<${I} label="File" hint="Auto picks the file the latest QA flagged most.">
-      <select class="select" value=${a} onChange=${d=>l(d.target.value)}>
+    </${j}>
+    ${s?t`<${j} label="File" hint="Auto picks the file the latest QA flagged most.">
+      <select class="select" value=${a} onChange=${c=>n(c.target.value)}>
         <option value="">Auto</option>
-        ${r.map(d=>s`<option value=${d.path}>${d.path}</option>`)}
+        ${d.map(c=>t`<option value=${c.path}>${c.path}</option>`)}
       </select>
-    </${I}>`:null}
-  </div>`}function Ue({value:t,onChange:a}){const[e]=E(()=>T("/api/training/playbooks"),[]),l=J(()=>{const n={};for(const c of e?.playbooks||[])(n[c.mode||"core"]||=[]).push(c);return n},[e]);return s`<${I} label="Playbook to improve" hint="Optional — leave empty to get general advice or a brand-new rule.">
-    <select class="select" value=${t} onChange=${n=>a(n.target.value)}>
+    </${j}>`:null}
+  </div>`}function Ke({value:s,onChange:a}){const[e]=B(()=>S("/api/training/playbooks"),[]),n=Q(()=>{const o={};for(const r of e?.playbooks||[])(o[r.mode||"core"]||=[]).push(r);return o},[e]);return t`<${j} label="Playbook to improve" hint="Optional — leave empty to get general advice or a brand-new rule.">
+    <select class="select" value=${s} onChange=${o=>a(o.target.value)}>
       <option value="">— None —</option>
-      ${Object.entries(l).map(([n,c])=>s`<optgroup label=${n}>${c.map(r=>s`<option value=${r.name}>${r.title}</option>`)}</optgroup>`)}
+      ${Object.entries(n).map(([o,r])=>t`<optgroup label=${o}>${r.map(d=>t`<option value=${d.name}>${d.title}</option>`)}</optgroup>`)}
     </select>
-  </${I}>`}function as({model:t}){const a=Z(),e=a.find(i=>i.id===t),l=ue(e),[n,c]=g(null),[r,d]=g(""),[m,R]=g(null),[j,z]=g(!1),[y,M]=g([]),[u,N]=g(null),[o,p]=g(0),[S,$e]=g(""),[W,ge]=g(""),[O,he]=g(""),[L,fe]=g(""),[_,X]=g(!1),[G,{reload:Y}]=E(()=>T(`/api/side/sessions?model=${t}&limit=20`),[t]);D("side:session",i=>{i.model===t&&Y()},[t,Y]);const U=V(i=>i.timer);A(()=>t==="coach"?()=>B({timer:null}):void 0,[t]),A(()=>{e&&(c(e.modes?.[0]?.id||null),z(e.inputs[0]==="voice"))},[e?.id]),A(()=>()=>u?.frames.forEach(i=>URL.revokeObjectURL(i.url)),[u]);const ee=async i=>{const v=await de({accept:"image/*",multiple:!i,capture:i?"environment":void 0});if(v.length){X(!0);try{const $=Math.max(0,4-y.length),w=[];for(const H of v.slice(0,$))w.push(await ze(H));M(H=>[...H,...w].slice(0,4)),v.length>$&&ne("Up to 4 images per request",{kind:"warn"})}catch($){q($)}finally{X(!1)}}},se=async i=>{const[v]=await de({accept:"video/*",capture:i?"environment":void 0});if(v){p(.01);try{const $=await Oe(v,{count:12,max:960,onProgress:w=>p(Math.max(.01,w))});N({name:v.name,duration:$.duration,frames:$.frames.map(w=>({...w,url:URL.createObjectURL(w.blob)}))})}catch($){q($)}finally{p(0)}}},C=e?.id==="coach"&&n==="clip",ve=!!(r.trim()||m?.transcript||y.length||C&&u||S||O)&&(!C||u),[be,ye]=ae(async()=>{const i={mode:n,text:r.trim()};m?.transcript&&(i.voice={transcript:m.transcript,emphasis:m.emphasis||[],pauses:m.pauses||0}),y.length&&(i.images=y.map($=>$.id)),C&&u&&(i.frames=await Ee(u.frames),i.clipSeconds=u.duration),e.id==="debugger"&&S&&Object.assign(i,{projectId:S,file:W||void 0}),e.id==="prompt"&&O&&(i.playbook=O),e.id==="planner"&&Object.assign(i,{now:Ae(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone}),e.id==="impressive"&&L&&(i.template=L);const v=await le(`/api/side/${e.id}/run`,i);re("whoosh"),x(`/run/${Te(v)}`)},[e,n,r,m,y,u,S,W,O,L,C]);if(!e)return s`<div class="view"><div class="topbar"><${b} icon="arrow-left" title="Back" onClick=${()=>P("/side")} /><h2 class="grow">Side Models</h2></div>
-      ${a.length?s`<${Q} icon="circle-alert" title="Unknown assistant" />`:s`<div class="skeleton" style="height:40vh" />`}</div>`;const f=i=>e.inputs.includes(i);return s`<div class="view side-scope" style=${l}>
-    <div class="topbar"><${b} icon="arrow-left" title="Back" onClick=${()=>P("/side")} />
-      <span class="t-ic side-ic"><${k} name=${e.icon} size="s" /></span><h2 class="grow ellipsis">${e.title}</h2></div>
+  </${j}>`}function rs({model:s}){const a=X(),e=a.find(i=>i.id===s),n=$e(e),[o,r]=z(`side:${s}:mode`,null),[d,c]=z(`side:${s}:text`,""),[u,T]=R(null),[A,E]=R(!1),[b,N]=R([]),[m,L]=R(null),[l,p]=R(0),[C,ge]=z(`side:${s}:project`,""),[K,he]=z(`side:${s}:file`,""),[O,ve]=z(`side:${s}:playbook`,""),[U,be]=z(`side:${s}:template`,""),[G,ee]=R(!1),[H,{reload:se}]=B(()=>S(`/api/side/sessions?model=${s}&limit=20`),[s]);M("side:session",i=>{i.model===s&&se()},[s,se]);const q=_(i=>i.timer);x(()=>s==="coach"?()=>P({timer:null}):void 0,[s]),x(()=>{e&&(r(i=>i&&e.modes?.some($=>$.id===i)?i:e.modes?.[0]?.id||null),E(e.inputs[0]==="voice"))},[e?.id]),x(()=>()=>m?.frames.forEach(i=>URL.revokeObjectURL(i.url)),[m]);const te=async i=>{const $=await me({accept:"image/*",multiple:!i,capture:i?"environment":void 0});if($.length){ee(!0);try{const f=Math.max(0,4-b.length),y=[];for(const J of $.slice(0,f))y.push(await Fe(J));N(J=>[...J,...y].slice(0,4)),$.length>f&&ne("Up to 4 images per request",{kind:"warn"})}catch(f){W(f)}finally{ee(!1)}}},ie=async i=>{const[$]=await me({accept:"video/*",capture:i?"environment":void 0});if($){p(.01);try{const f=await De($,{count:12,max:960,onProgress:y=>p(Math.max(.01,y))});L({name:$.name,duration:f.duration,frames:f.frames.map(y=>({...y,url:URL.createObjectURL(y.blob)}))})}catch(f){W(f)}finally{p(0)}}},k=e?.id==="coach"&&o==="clip",ye=!!(d.trim()||u?.transcript||b.length||k&&m||C||O)&&(!k||m),[ke,we]=le(async()=>{const i={mode:o,text:d.trim()};u?.transcript&&(i.voice={transcript:u.transcript,emphasis:u.emphasis||[],pauses:u.pauses||0}),b.length&&(i.images=b.map(f=>f.id)),k&&m&&(i.frames=await Me(m.frames),i.clipSeconds=m.duration),e.id==="debugger"&&C&&Object.assign(i,{projectId:C,file:K||void 0}),e.id==="prompt"&&O&&(i.playbook=O),e.id==="planner"&&Object.assign(i,{now:Oe(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone}),e.id==="impressive"&&U&&(i.template=U);const $=await ce(`/api/side/${e.id}/run`,i);c(""),pe("whoosh"),w(`/run/${Ae($)}`)},[e,o,d,u,b,m,C,K,O,U,k]);if(!e)return t`<div class="view"><div class="topbar"><${v} icon="arrow-left" title="Back" onClick=${()=>F("/side")} /><h2 class="grow">Side Models</h2></div>
+      ${a.length?t`<${Z} icon="circle-alert" title="Unknown assistant" />`:t`<div class="skeleton" style="height:40vh" />`}</div>`;const h=i=>e.inputs.includes(i);return t`<div class="view side-scope" style=${n}>
+    <div class="topbar"><${v} icon="arrow-left" title="Back" onClick=${()=>F("/side")} />
+      <${V} icon=${e.icon} size="m" /><h2 class="grow ellipsis">${e.title}</h2></div>
     <p class="muted small" style="margin-top:-6px">${e.tagline}</p>
-    ${e.id==="coach"&&U?s`<${qe} key=${U.key} spec=${U} />`:null}
+    ${e.id==="coach"&&q?t`<${Ge} key=${q.key} spec=${q} />`:null}
 
-    ${e.modes?s`<${ke} value=${n} onChange=${c} options=${e.modes.map(i=>({value:i.id,label:i.label,icon:i.id==="clip"?"video":"dumbbell"}))} />`:null}
+    ${e.modes?t`<${Ce} value=${o} onChange=${r} options=${e.modes.map(i=>({value:i.id,label:i.label,icon:i.id==="clip"?"video":"dumbbell"}))} />`:null}
 
-    ${e.id==="impressive"?s`<div class="col gap">
+    ${e.id==="impressive"?t`<div class="col gap">
       <span class="caps">Template</span>
-      <div class="chips">${Me.map(i=>s`<${ie} key=${i.id} on=${L===i.id} icon=${i.icon} onClick=${()=>fe(i.id)}>${i.label}</${ie}>`)}</div>
+      <div class="chips">${Ve.map(i=>t`<${oe} key=${i.id} on=${U===i.id} icon=${i.icon} onClick=${()=>be(i.id)}>${i.label}</${oe}>`)}</div>
     </div>`:null}
 
-    ${C?s`<div class="glass pad col gap">
-      <div class="row between"><b class="small">Training clip</b>${u?s`<span class="tiny faint">${u.frames.length} frames · ${F(u.duration)}</span>`:null}</div>
+    ${k?t`<div class="glass pad col gap">
+      <div class="row between"><b class="small">Training clip</b>${m?t`<span class="tiny faint">${m.frames.length} frames · ${D(m.duration)}</span>`:null}</div>
       <p class="tiny faint">Film the full movement from the side, whole body in frame. The coach reviews 12 frames sampled across the clip.</p>
-      ${o?s`<div class="bar"><i style=${`width:${Math.round(o*100)}%`} /></div>`:null}
-      ${u?s`<${K} items=${u.frames} />`:null}
+      ${l?t`<div class="bar"><i style=${`width:${Math.round(l*100)}%`} /></div>`:null}
+      ${m?t`<${Y} items=${m.frames} />`:null}
       <div class="row">
-        <${h} block icon="video" onClick=${()=>se(!0)} disabled=${!!o}>Record</${h}>
-        <${h} block icon="upload" onClick=${()=>se(!1)} disabled=${!!o}>${u?"Replace clip":"Pick a clip"}</${h}>
+        <${g} block icon="video" onClick=${()=>ie(!0)} disabled=${!!l}>Record</${g}>
+        <${g} block icon="upload" onClick=${()=>ie(!1)} disabled=${!!l}>${m?"Replace clip":"Pick a clip"}</${g}>
       </div>
     </div>`:null}
 
-    ${f("text")||f("playbook")?s`<textarea class="textarea" rows=${e.id==="debugger"?9:4} placeholder=${C?"What technique is this? Anything to focus on? (optional)":e.placeholder}
-      value=${r} onInput=${i=>d(i.target.value)} spellcheck=${e.id!=="debugger"} style=${e.id==="debugger"?"font-family:var(--mono);font-size:12.5px":""} />`:null}
+    ${h("text")||h("playbook")?t`<textarea class="textarea" rows=${e.id==="debugger"?9:4} placeholder=${k?"What technique is this? Anything to focus on? (optional)":e.placeholder}
+      value=${d} onInput=${i=>c(i.target.value)} spellcheck=${e.id!=="debugger"} style=${e.id==="debugger"?"font-family:var(--mono);font-size:12.5px":""} />`:null}
 
-    ${f("voice")&&!C?s`<div class="col gap">
-      ${m?.transcript?s`<div class="glass pad row gap" style="align-items:flex-start"><${k} name="mic" size="s" /><p class="small grow" style="margin:0">${m.transcript}</p><${b} icon="x" size="s" title="Clear recording" onClick=${()=>R(null)} /></div>`:null}
-      ${j?s`<${Ce} analyze=${!1} compact onResult=${i=>{R(i),z(!1)}} />`:null}
+    ${h("voice")&&!k?t`<div class="col gap">
+      ${u?.transcript?t`<div class="glass pad row gap" style="align-items:flex-start"><${I} name="mic" size="s" /><p class="small grow" style="margin:0">${u.transcript}</p><${v} icon="x" size="s" title="Clear recording" onClick=${()=>T(null)} /></div>`:null}
+      ${A?t`<${Ie} analyze=${!1} compact onResult=${i=>{T(i),E(!1)}} />`:null}
     </div>`:null}
 
-    ${f("camera")||f("image")?s`<div class="col gap">
-      <${K} items=${y} onRemove=${i=>M(v=>v.filter(($,w)=>w!==i))} />
+    ${h("camera")||h("image")?t`<div class="col gap">
+      <${Y} items=${b} onRemove=${i=>N($=>$.filter((f,y)=>y!==i))} />
     </div>`:null}
 
-    ${f("project")?s`<${Le} projectId=${S} file=${W} onProject=${$e} onFile=${ge} />`:null}
-    ${f("playbook")?s`<${Ue} value=${O} onChange=${he} />`:null}
+    ${h("project")?t`<${_e} projectId=${C} file=${K} onProject=${ge} onFile=${he} />`:null}
+    ${h("playbook")?t`<${Ke} value=${O} onChange=${ve} />`:null}
 
-    <div class=${`side-actions${e.id==="coach"&&U?" in-flow":""}`}>
-      ${f("voice")&&!C?s`<${b} icon="mic" title="Speak" on=${j} onClick=${()=>z(i=>!i)} />`:null}
-      ${f("camera")?s`<${b} icon="camera" title="Snap a photo" disabled=${_||y.length>=4} onClick=${()=>ee(!0)} />`:null}
-      ${f("image")||f("camera")?s`<${b} icon="image-plus" title="Add images" disabled=${_||y.length>=4} onClick=${()=>ee(!1)} />`:null}
-      <${h} kind="primary" class="grow" icon=${e.id==="impressive"?"zap":"sparkles"} busy=${ye||_} disabled=${!ve} onClick=${be}>${e.action}</${h}>
+    <div class=${`side-actions${e.id==="coach"&&q?" in-flow":""}`}>
+      ${h("voice")&&!k?t`<${v} icon="mic" title="Speak" on=${A} onClick=${()=>E(i=>!i)} />`:null}
+      ${h("camera")?t`<${v} icon="camera" title="Snap a photo" disabled=${G||b.length>=4} onClick=${()=>te(!0)} />`:null}
+      ${h("image")||h("camera")?t`<${v} icon="image-plus" title="Add images" disabled=${G||b.length>=4} onClick=${()=>te(!1)} />`:null}
+      <${g} kind="primary" class="grow" icon=${e.id==="impressive"?"zap":"sparkles"} busy=${we||G} disabled=${!ye} onClick=${ke}>${e.action}</${g}>
     </div>
 
     <section class="section">
-      <div class="section-head"><h3>History</h3>${G?.sessions?.length?s`<span class="tiny faint">${G.sessions.length}</span>`:null}</div>
-      <${me} sessions=${G?.sessions} catalog=${a} empty=${s`<p class="small faint">Nothing yet — your ${e.title} results will collect here.</p>`} />
+      <div class="section-head"><h3>History</h3>${H?.sessions?.length?t`<span class="tiny faint">${H.sessions.length}</span>`:null}</div>
+      <${fe} sessions=${H?.sessions} catalog=${a} empty=${t`<p class="small faint">Nothing yet — your ${e.title} results will collect here.</p>`} />
     </section>
-  </div>`}function qe({spec:t}){const a=V(c=>String(c.settings?.voice?.assistantName||"").trim()||De),e=J(()=>Fe(t),[t.key]),l=e.rounds===1&&!e.rest,n=l?`${F(e.work)} countdown`:`${e.rounds} rounds \xB7 ${F(e.work)} work${e.rest?` \xB7 ${F(e.rest)} rest`:""}`;return s`<section class="glass round-timer" aria-label="Round timer">
+  </div>`}function Ge({spec:s}){const a=_(r=>String(r.settings?.voice?.assistantName||"").trim()||qe),e=Q(()=>Ue(s),[s.key]),n=e.rounds===1&&!e.rest,o=n?`${D(e.work)} countdown`:`${e.rounds} rounds \xB7 ${D(e.work)} work${e.rest?` \xB7 ${D(e.rest)} rest`:""}`;return t`<section class="glass round-timer" aria-label="Round timer">
     <header class="round-timer-head">
-      <span class="col" style="gap:2px;min-width:0"><b class="ellipsis">${t.label||(l?"Timer":"Round timer")}</b><span class="tiny faint">${n} · say “${a}, pause”, “next” or “stop”</span></span>
-      <${b} icon="x" title="Close the timer" onClick=${()=>B({timer:null})} />
+      <span class="col" style="gap:2px;min-width:0"><b class="ellipsis">${s.label||(n?"Timer":"Round timer")}</b><span class="tiny faint">${o} · say “${a}, pause”, “next” or “stop”</span></span>
+      <${v} icon="x" title="Close the timer" onClick=${()=>P({timer:null})} />
     </header>
-    <${Pe} timeline=${e} autoStart=${t.go!==!1} remote=${!0} />
-  </section>`}function Ve({s:t}){const a=t.input||{},e=[...(a.images||[]).map(l=>({id:l,url:oe(l)})),...(a.frames||[]).map(l=>({id:l.blobId,url:oe(l.blobId),t:l.t}))];return!a.text&&!a.voice?.transcript&&!e.length&&!a.playbook&&!a.projectId?null:s`<details class="glass pad asked">
-    <summary class="small"><${k} name="message-square-quote" size="s" /> What you asked</summary>
+    <${Le} timeline=${e} autoStart=${s.go!==!1} remote=${!0} />
+  </section>`}function He({s}){const a=s.input||{},e=[...(a.images||[]).map(n=>({id:n,url:re(n)})),...(a.frames||[]).map(n=>({id:n.blobId,url:re(n.blobId),t:n.t}))];return!a.text&&!a.voice?.transcript&&!e.length&&!a.playbook&&!a.projectId?null:t`<details class="glass pad asked">
+    <summary class="small"><${I} name="message-square-quote" size="s" /> What you asked</summary>
     <div class="col gap mt">
-      ${a.voice?.transcript?s`<p class="small"><${k} name="mic" size="s" /> ${a.voice.transcript}</p>`:null}
-      ${a.text?s`<p class="small pre-wrap">${a.text.length>900?`${a.text.slice(0,900)}\u2026`:a.text}</p>`:null}
-      ${a.playbook?s`<p class="tiny faint">Playbook: ${a.playbook}</p>`:null}
-      ${a.file?s`<p class="tiny faint">File: ${a.file}</p>`:null}
-      <${K} items=${e} />
+      ${a.voice?.transcript?t`<p class="small"><${I} name="mic" size="s" /> ${a.voice.transcript}</p>`:null}
+      ${a.text?t`<p class="small pre-wrap">${a.text.length>900?`${a.text.slice(0,900)}\u2026`:a.text}</p>`:null}
+      ${a.playbook?t`<p class="tiny faint">Playbook: ${a.playbook}</p>`:null}
+      ${a.file?t`<p class="tiny faint">File: ${a.file}</p>`:null}
+      <${Y} items=${e} />
     </div>
-  </details>`}function ns({id:t}){const a=Z(),[e,{loading:l,error:n,set:c}]=E(()=>T(`/api/side/sessions/${t}`),[t]),r=a.find(o=>o.id===e?.model),d=ue(r),m=te({}),R=te(0),j=async()=>{clearTimeout(R.current);const o=m.current;if(m.current={},!!Object.keys(o).length)try{const p=await xe(`/api/side/sessions/${t}/state`,o);c(S=>({...S||{},state:{...p.state||{},...m.current}}))}catch(p){q(p)}},z=o=>{c(p=>p&&{...p,state:{...p.state||{},...o}}),m.current={...m.current,...o},clearTimeout(R.current),R.current=setTimeout(j,450)};A(()=>()=>{j()},[t]),D("side:session",o=>{o.id===t&&c(p=>({...p||{},...o,state:{...o.state||p?.state||{},...m.current}}))},[t]),D("side:session:removed",o=>{o.id===t&&x(r?`/side/${r.id}`:"/side",{replace:!0})},[t,r?.id]);const[y,M]=ae(async()=>{const o=await le(`/api/side/sessions/${t}/idea`);c(p=>({...p,ideaId:o.id})),B({ideas:[o,...Re().ideas.filter(p=>p.id!==o.id)]}),re("success"),ne("Sent to your idea inbox",{kind:"success",action:{label:"Open",onClick:()=>x(`/ideas/${o.id}`)}})},[t]),u=async()=>{if(await we({title:"Delete this result?",message:"Timers, scores and edits saved with it are removed too.",confirm:"Delete",danger:!0}))try{await Se(`/api/side/sessions/${t}`),x(r?`/side/${r.id}`:"/side",{replace:!0})}catch(o){q(o)}};if(n)return s`<div class="view"><div class="topbar"><${b} icon="arrow-left" title="Back" onClick=${()=>P("/side")} /><h2 class="grow">Result</h2></div><${Q} icon="circle-alert" title="Result not found">${n.message}</${Q}></div>`;if(l&&!e)return s`<div class="view"><div class="skeleton" style="height:60vh" /></div>`;const N=Be[e.model];return s`<div class="view side-scope" style=${d}>
-    <div class="topbar"><${b} icon="arrow-left" title="Back" onClick=${()=>P(`/side/${e.model}`)} />
-      ${r?s`<span class="t-ic side-ic"><${k} name=${r.icon} size="s" /></span>`:null}
-      <div class="grow" style="min-width:0"><h2 class="ellipsis">${e.title||r?.title}</h2><span class="tiny faint ellipsis" style="display:block">${r?.title||e.model} · ${ce(e.createdAt)}</span></div>
-      <${b} icon="trash-2" title="Delete" onClick=${u} />
+  </details>`}function ds({id:s}){const a=X(),[e,{loading:n,error:o,set:r}]=B(()=>S(`/api/side/sessions/${s}`),[s]),d=a.find(l=>l.id===e?.model),c=$e(d);x(()=>{e?.id&&Se({kind:"side",id:e.id,title:e.title||"",model:e.model})},[e?.id]);const u=ae({}),T=ae(0),A=async()=>{clearTimeout(T.current);const l=u.current;if(u.current={},!!Object.keys(l).length)try{const p=await je(`/api/side/sessions/${s}/state`,l);r(C=>({...C||{},state:{...p.state||{},...u.current}}))}catch(p){W(p)}},E=l=>{r(p=>p&&{...p,state:{...p.state||{},...l}}),u.current={...u.current,...l},clearTimeout(T.current),T.current=setTimeout(A,450)};x(()=>()=>{A()},[s]),M("side:session",l=>{l.id===s&&r(p=>({...p||{},...l,state:{...l.state||p?.state||{},...u.current}}))},[s]),M("side:session:removed",l=>{l.id===s&&w(d?`/side/${d.id}`:"/side",{replace:!0})},[s,d?.id]);const[b,N]=le(async()=>{const l=await ce(`/api/side/sessions/${s}/idea`);r(p=>({...p,ideaId:l.id})),P({ideas:[l,...Ee().ideas.filter(p=>p.id!==l.id)]}),pe("success"),ne("Sent to your idea inbox",{kind:"success",action:{label:"Open",onClick:()=>w(`/ideas/${l.id}`)}})},[s]),m=async()=>{if(await Re({title:"Delete this result?",message:"Timers, scores and edits saved with it are removed too.",confirm:"Delete",danger:!0}))try{await ze(`/api/side/sessions/${s}`);for(const l of[`tutor:${s}:`,`memory:${s}:`])xe(l);try{localStorage.removeItem(`smartai.timer:${s}`)}catch{}Te("side",s),w(d?`/side/${d.id}`:"/side",{replace:!0})}catch(l){W(l)}};if(o)return t`<div class="view"><div class="topbar"><${v} icon="arrow-left" title="Back" onClick=${()=>F("/side")} /><h2 class="grow">Result</h2></div><${Z} icon="circle-alert" title="Result not found">${o.message}</${Z}></div>`;if(n&&!e)return t`<div class="view"><div class="skeleton" style="height:60vh" /></div>`;const L=Ne[e.model];return t`<div class="view side-scope" style=${c}>
+    <div class="topbar"><${v} icon="arrow-left" title="Back" onClick=${()=>F(`/side/${e.model}`)} />
+      ${d?t`<${V} icon=${d.icon} size="m" />`:null}
+      <div class="grow" style="min-width:0"><h2 class="ellipsis">${e.title||d?.title}</h2><span class="tiny faint ellipsis" style="display:block">${d?.title||e.model} · ${de(e.createdAt)}</span></div>
+      <${v} icon="trash-2" title="Delete" onClick=${m} />
     </div>
-    ${N?s`<${N} session=${e} saveState=${z} update=${o=>c(p=>({...p,...o}))} />`:s`<pre class="code">${JSON.stringify(e.result,null,2)}</pre>`}
-    <${Ve} s=${e} />
-    ${pe[e.model]?s`<div class="glass pad row gap">
-      <${k} name=${e.model==="forge"||e.model==="beats"||e.model==="memory"?"gamepad-2":"app-window"} />
-      <span class="grow small">${e.ideaId?"This result is in your idea inbox.":`Turn this into a full ${pe[e.model]} with the main studio.`}</span>
-      ${e.ideaId?s`<${h} size="sm" icon="arrow-right" onClick=${()=>x(`/ideas/${e.ideaId}`)}>Open idea</${h}>`:s`<${h} size="sm" icon="wand-sparkles" busy=${M} onClick=${y}>Build it</${h}>`}
+    ${L?t`<${L} session=${e} saveState=${E} update=${l=>r(p=>({...p,...l}))} />`:t`<pre class="code">${JSON.stringify(e.result,null,2)}</pre>`}
+    <${He} s=${e} />
+    ${ue[e.model]?t`<div class="glass pad row gap">
+      <${I} name=${e.model==="forge"||e.model==="beats"||e.model==="memory"?"gamepad-2":"app-window"} />
+      <span class="grow small">${e.ideaId?"This result is in your idea inbox.":`Turn this into a full ${ue[e.model]} with the main studio.`}</span>
+      ${e.ideaId?t`<${g} size="sm" icon="arrow-right" onClick=${()=>w(`/ideas/${e.ideaId}`)}>Open idea</${g}>`:t`<${g} size="sm" icon="wand-sparkles" busy=${N} onClick=${b}>Build it</${g}>`}
     </div>`:null}
-    <div class="row"><${h} block icon="plus" onClick=${()=>x(`/side/${e.model}`)}>New ${r?.title||"request"}</${h}></div>
-  </div>`}export{is as SideGallery,as as SideModel,ns as SideSession};
+    <div class="row"><${g} block icon="plus" onClick=${()=>w(`/side/${e.model}`)}>New ${d?.title||"request"}</${g}></div>
+  </div>`}export{cs as SideGallery,rs as SideModel,ds as SideSession};

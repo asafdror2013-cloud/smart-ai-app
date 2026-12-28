@@ -5,6 +5,9 @@ PIN sign-in with roles, dashboard (KPIs with trends + charts), CRUD screens with
 CSV import/export, workflows, reports, activity/audit log, team & roles, operations console (health, storage,
 backup/restore), settings, notifications. You write the domain model (`js/hub.config.js`) and optional custom pages.
 
+The sign-in survives reloads and closing the app: it is kept on the device until `lockAfterMinutes` (default 30) pass
+without activity, or until the person signs out.
+
 ```js
 // js/main.js
 import { createHub } from 'hubkit';

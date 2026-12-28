@@ -399,22 +399,45 @@ export async function createHub(rawConfig, { mount: target = '#app' } = {}) {
   // =====================================================================================
   // Authentication
   // =====================================================================================
+  // The sign-in survives closing and reopening the hub until the auto-lock time has passed since the
+  // last activity (0 = until signing out), so a quick return never asks for the PIN again.
+  let lastSeenWrite = 0;
+  function keepSession() {
+    if (!user) return;
+    const now = Date.now();
+    if (now - lastSeenWrite < 15000) return;
+    lastSeenWrite = now;
+    try { localStorage.setItem(sessKey, JSON.stringify({ id: user.id, at: now })); } catch { /* storage disabled */ }
+  }
+  function storedSession() {
+    try {
+      const raw = localStorage.getItem(sessKey) || sessionStorage.getItem(sessKey);
+      if (!raw) return null;
+      const s = raw.startsWith('{') ? JSON.parse(raw) : { id: raw, at: Date.now() };
+      if (cfg.lockAfterMinutes && Date.now() - (s.at || 0) > cfg.lockAfterMinutes * 60000) return null;
+      return users.get(s.id) || null;
+    } catch {
+      return null;
+    }
+  }
   function resetLock() {
     clearTimeout(lockTimer);
     if (user && cfg.lockAfterMinutes) lockTimer = setTimeout(logout, cfg.lockAfterMinutes * 60000);
+    keepSession();
   }
+  addEventListener('pagehide', () => { lastSeenWrite = 0; keepSession(); });
   ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, resetLock, { passive: true }));
 
   function logout() {
     user = null;
-    sessionStorage.removeItem(sessKey);
+    try { localStorage.removeItem(sessKey); sessionStorage.removeItem(sessKey); } catch { /* ignore */ }
     renderAuth();
   }
 
   async function signIn(u) {
     activePad?.dispose();
     user = u;
-    sessionStorage.setItem(sessKey, u.id);
+    lastSeenWrite = 0;
     await users.update(u.id, { lastLogin: new Date().toISOString() });
     resetLock();
     renderShell();
@@ -1068,7 +1091,7 @@ export async function createHub(rawConfig, { mount: target = '#app' } = {}) {
     });
   }
 
-  const sessionUser = users.get(sessionStorage.getItem(sessKey) || '');
+  const sessionUser = storedSession();
   if (sessionUser) { user = sessionUser; resetLock(); renderShell(); }
   router.start('/'); // signed-out visitors are routed to the PIN screen
   runScheduled().catch((err) => console.error('[hubkit] scheduled workflows failed', err));

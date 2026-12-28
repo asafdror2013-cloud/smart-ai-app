@@ -1,7 +1,7 @@
 # AppKit API (import from 'appkit')
 
 ```js
-import { store, router, ui, h, mount, fmt, uid, input, chart, theme, api, eco } from 'appkit';
+import { store, router, remember, ui, h, mount, fmt, uid, input, chart, theme, api, eco } from 'appkit';
 ```
 
 ## store — offline-first data (IndexedDB, schema-less)
@@ -13,6 +13,7 @@ import { store, router, ui, h, mount, fmt, uid, input, chart, theme, api, eco } 
 - Small settings: `store.kv.get('theme', 'dark')`, `await store.kv.set('theme', 'light')`.
 - Data evolution: `store.migrate(2, async (s) => { for (const t of s.collection('tasks').all()) await s.collection('tasks').update(t.id, { priority: t.priority ?? 'normal' }) })` — runs once, in order, never deletes data unless you do.
 - Backup: `store.export()` → JSON; `await store.import(json, { mode: 'merge'|'replace' })`.
+- State around the data, kept between visits: `const tab = remember('tab', 'today')` → `tab.value`, `tab.set('week')`, `tab.clear()` — open tab, filters, sort, form drafts (save on input, clear on submit). `router.start('/')` reopens the last screen the person was on (screens without ids); pass `{ remember: false }` to always start at '/'.
 
 ## router — hash routes
 `router.on('/', home).on('/task/:id', ({ id }, query) => …).notFound(fn).start('/')`; navigate with `<a href="#/task/42">` or `router.go('/task/42', { replace })`; `router.back()`; `router.path`, `router.params`; `router.onChange(fn)`.

@@ -308,6 +308,36 @@ const routes = [];
 const routeListeners = new Set();
 let notFound = null;
 let defaultPath = '/';
+let rememberRoute = true;
+const ROUTE_KEY = 'route';
+
+// ------------------------------------------------------------------ remembered values
+const rememberKey = (key) => `ak:${appId}:${key}`;
+function recall(key, fallback) {
+  try {
+    const raw = localStorage.getItem(rememberKey(key));
+    return raw === null ? fallback : JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+function keepValue(key, value) {
+  try { localStorage.setItem(rememberKey(key), JSON.stringify(value)); } catch { /* storage full or disabled */ }
+}
+
+/**
+ * A small value kept between visits, so the app opens the way the person left it: the open tab, a filter,
+ * a sort order, a half-written form. const tab = remember('tab', 'today'); tab.value; tab.set('week').
+ * Records belong in store collections; this is for the state around them.
+ */
+export function remember(key, initial = null) {
+  let value = recall(key, initial);
+  return {
+    get value() { return value; },
+    set(next) { value = next; keepValue(key, next); return value; },
+    clear() { value = initial; try { localStorage.removeItem(rememberKey(key)); } catch { /* ignore */ } },
+  };
+}
 export const router = {
   path: '/',
   params: {},
@@ -323,8 +353,15 @@ export const router = {
     notFound = handler;
     return router;
   },
-  start(initial = '/') {
+  /** Shows the screen in the address, else the one the person was on last time (remember: false to always open on initial). */
+  start(initial = '/', { remember: keep = true } = {}) {
     defaultPath = initial;
+    rememberRoute = keep;
+    if (keep && !location.hash) {
+      const last = recall(ROUTE_KEY, null);
+      // only screens without an id in them: the record a detail screen showed may be gone
+      if (typeof last === 'string' && last !== initial && routes.some((r) => !r.keys.length && r.re.test(last.split('?')[0]))) history.replaceState(null, '', `#${last}`);
+    }
     window.addEventListener('hashchange', resolveRoute);
     resolveRoute();
     return router;
@@ -361,6 +398,7 @@ function resolveRoute() {
     const params = {};
     r.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); });
     Object.assign(router, { path, params, query, pattern: r.pattern });
+    if (rememberRoute) keepValue(ROUTE_KEY, raw);
     r.handler(params, query);
     routeListeners.forEach((fn) => fn(router));
     return;
@@ -920,4 +958,4 @@ export const auto = {
 };
 
 window.addEventListener('error', (e) => debugState.errors.push(e.message));
-export default { store, router, ui, h, mount, fmt, uid, input, chart, theme, api, eco, auto, appId, isTouch, reducedMotion };
+export default { store, router, remember, ui, h, mount, fmt, uid, input, chart, theme, api, eco, auto, appId, isTouch, reducedMotion };

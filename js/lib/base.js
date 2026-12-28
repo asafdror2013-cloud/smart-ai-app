@@ -1,1 +1,1 @@
-const s=new URL("../../",import.meta.url).pathname,o=t=>typeof t=="string"&&t.startsWith("/")&&!t.startsWith("//")?s+t.slice(1):t,e=t=>t.startsWith(s)?`/${t.slice(s.length)}`:t,r=!!globalThis.__SMARTAI_LOCAL__;export{s as BASE,r as IN_BROWSER,o as at,e as strip};
+const o=new URL("../../",import.meta.url).pathname,s=t=>typeof t=="string"&&t.startsWith("/")&&!t.startsWith("//")?o+t.slice(1):t,e=t=>t.startsWith(o)?`/${t.slice(o.length)}`:t,r=!!globalThis.__SMARTAI_LOCAL__,_=!!globalThis.__SMARTAI_CLAUDE__;export{o as BASE,r as IN_BROWSER,_ as IN_CLAUDE,s as at,e as strip};

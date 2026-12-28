@@ -407,4 +407,18 @@ export function gallery(el, items, { title = '', columns = 'auto' } = {}) {
   return { open, pieces: lives };
 }
 
-export default { shader, generative, gallery, noise, makeNoise, rng, palettes, snapshot, record, measureFlicker, loadManifest };
+/**
+ * A viewer's choice kept between visits (seed, palette, a slider), so the piece reopens as they left it.
+ * const seed = remember('seed', 7); seed.value; seed.set(42).
+ */
+export function remember(key, initial = null) {
+  const k = `art:${document.title || 'piece'}:${key}`;
+  let value = initial;
+  try { const raw = localStorage.getItem(k); if (raw !== null) value = JSON.parse(raw); } catch { /* storage disabled */ }
+  return {
+    get value() { return value; },
+    set(next) { value = next; try { localStorage.setItem(k, JSON.stringify(next)); } catch { /* full or disabled */ } return value; },
+  };
+}
+
+export default { shader, generative, gallery, noise, makeNoise, rng, palettes, snapshot, record, measureFlicker, loadManifest, remember };

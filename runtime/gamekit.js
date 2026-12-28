@@ -168,6 +168,7 @@ export class Shake {
 }
 
 // ------------------------------------------------------------------ saves
+// Kept between visits: in the studio's sandbox through the host page, elsewhere in this origin's storage.
 const prefix = `gk:${typeof location !== 'undefined' ? location.pathname : ''}:`;
 export const save = {
   get(key, fallback = null) {
@@ -192,7 +193,66 @@ export const save = {
     }
     return { best, isNew: false };
   },
+  remove(key) {
+    try { localStorage.removeItem(prefix + key); } catch { /* storage disabled */ }
+  },
 };
+
+/**
+ * The game's save slot, so a player never loses progress. It saves get()'s state every few seconds
+ * while the page is open, and at once when the game pauses, the tab is hidden or the game is closed.
+ *
+ *   const slot = progress({ version: 1, get: () => (playing ? { level, score, player: { x, y }, hp } : null), set: (s) => load(s), game });
+ *   if (slot.has()) showContinue(slot.info().at);   // title screen: Continue + New game
+ *   slot.continue();   // puts the saved state back through set()
+ *   slot.clear();      // New game (or after a run ends, if the design restarts runs)
+ *
+ * get() returns plain JSON, or null when there's nothing worth continuing (title screen, game over).
+ * Bump `version` when the saved shape changes: older saves are then ignored instead of breaking the game.
+ */
+export function progress({ key = 'main', version = 1, get = null, set = null, every = 5, game = null } = {}) {
+  const k = `slot:${key}`;
+  const read = () => {
+    const v = save.get(k, null);
+    return v && v.v === version && v.state != null ? v : null;
+  };
+  let timer = null;
+  const slot = {
+    has: () => Boolean(read()),
+    /** { at, meta } of the saved game, or null */
+    info() {
+      const v = read();
+      return v ? { at: v.at, meta: v.meta ?? null } : null;
+    },
+    load: () => read()?.state ?? null,
+    continue() {
+      const v = read();
+      if (!v) return false;
+      set?.(v.state);
+      return true;
+    },
+    /** Save now; meta is a short label shown next to Continue (e.g. 'Level 3'). */
+    save(meta) {
+      if (!get) return false;
+      let state;
+      try { state = get(); } catch (err) { console.warn('[gamekit] progress get() failed', err); return false; }
+      if (state == null) return false;
+      save.set(k, { v: version, at: Date.now(), state, meta: meta ?? null });
+      return true;
+    },
+    clear: () => save.remove(k),
+    stop() { clearInterval(timer); timer = null; },
+  };
+  if (get && typeof window !== 'undefined') {
+    const now = () => slot.save();
+    window.addEventListener('pagehide', now);
+    window.addEventListener('smartai:save', now); // the studio asks just before it closes the game
+    document.addEventListener('visibilitychange', () => { if (document.hidden) now(); });
+    game?.onPause?.((paused) => { if (paused) now(); });
+    if (every > 0) timer = setInterval(now, every * 1000);
+  }
+  return slot;
+}
 
 // ------------------------------------------------------------------ input
 const DEFAULT_BINDINGS = {

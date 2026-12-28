@@ -1,7 +1,7 @@
 # GameKit API (import from 'gamekit')
 
 ```js
-import { Game, Input, touchControls, fitCanvas, Sound, Particles, Shake, tween, timers, save, rng, ease, ui,
+import { Game, Input, touchControls, fitCanvas, Sound, Particles, Shake, tween, timers, save, progress, rng, ease, ui,
   clamp, lerp, damp, approach, dist, angleTo, wrapAngle, overlapRect, overlapCircle, overlapRectCircle, isTouch, reducedMotion } from 'gamekit';
 ```
 - **Loop**: `const game = new Game({ input, update(dt, t) {…}, render(alpha, frameDt) {…}, step: 1/60 }); game.start();` fixed-step update, interpolated render. `game.pause()`, `game.resume()`, `game.togglePause()`, `game.paused`, `game.onPause(fn)`, `game.hitStop(0.06)`; auto-pauses when the tab is hidden. Tweens and timers update automatically.
@@ -11,7 +11,8 @@ import { Game, Input, touchControls, fitCanvas, Sound, Particles, Shake, tween, 
 - **Canvas**: `const view = fitCanvas(canvas, { maxDpr: 2, onResize })` → `view.width/height` in CSS px; call `view.begin(ctx)` each frame before drawing 2D.
 - **Sound** (procedural, no files): `const sfx = new Sound(); sfx.play('jump'|'coin'|'pickup'|'powerup'|'hit'|'hurt'|'explosion'|'laser'|'shoot'|'click'|'blip'|'step'|'whoosh'|'lose'|'win', { pitch, volume })`; `sfx.define(name, { wave, freq:[from,to], dur, volume })`; `sfx.music({ mood: 'calm'|'upbeat'|'tense', tempo })`, `sfx.stopMusic()`, `sfx.muted`, `sfx.toggleMute()`, `sfx.volume`.
 - **Juice**: `new Particles().burst({ x, y, count, speed, color, life, size, shape: 'circle'|'square'|'spark' })` then `.update(dt)` / `.draw(ctx)`; `const shake = new Shake(); shake.add(0.4); shake.update(dt) → {x, y, angle}`; `tween(obj, { x: 100 }, 0.3, { ease: ease.outBack, yoyo, repeat }).then(fn)`; `timers.after(1, fn)`, `timers.every(0.5, fn)`.
-- **Persistence**: `save.get(key, fallback)`, `save.set(key, value)`, `save.highScore('best', score)` → `{ best, isNew }`.
+- **Persistence**: `save.get(key, fallback)`, `save.set(key, value)`, `save.remove(key)`, `save.highScore('best', score)` → `{ best, isNew }` — for settings, best scores and unlocks.
+- **Progress (mandatory)**: `const slot = progress({ version: 1, get: () => (playing ? runState : null), set: (s) => restore(s), game })` saves the run every 5 s and at once when the game pauses, hides or closes. Title screen: `slot.has()` → show **Continue** (`slot.info()` → `{ at, meta }`; `slot.save('Level 3')` sets the label) and **New game** (`slot.clear()`); `slot.continue()` calls `set()` with the saved state. Bump `version` when the state's shape changes.
 - **Random**: `const r = rng(seed)`; `r()`, `r.range(a, b)`, `r.int(a, b)`, `r.pick(arr)`, `r.chance(p)`, `r.shuffle(arr)`.
 - **Math**: clamp, lerp, invLerp, damp(a, b, lambda, dt), approach, dist, angleTo, wrapAngle, overlapRect({x,y,w,h}), overlapCircle({x,y,r}), overlapRectCircle.
 - **HUD**: `ui.text('#score', n)`, `ui.show(sel)`, `ui.hide(sel)`, `ui.on(sel, 'click', fn)`.

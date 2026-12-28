@@ -28,7 +28,7 @@ import{useMemo as G,useState as M}from"preact/hooks";import{html as a,Icon as t,
       <div class="row wrap gap-s"><${r} kind="primary" icon="mic" onClick=${()=>{b("voice"),d({settings:{...c,onboarded:!0}}),g("/api/settings",{onboarded:!0}).catch(()=>{})}}>Capture my first idea</${r}>
         <${r} kind="ghost" onClick=${()=>e("/studio/venture")}>No idea yet? Venture Builder</${r}></div>
     </div>`:null}
-    ${!l?.demo&&!l?.ai?.ready?a`<button type="button" class="item glass mt neon" onClick=${()=>e("/settings")}>
+    ${!l?.demo&&!l?.ai?.ready?a`<button type="button" class="item glass mt neon" onClick=${()=>e("/settings?section=ai")}>
       <${t} name="key-round" /><span class="grow"><b>Connect an AI</b><br /><span class="small muted">Add a Claude, ChatGPT or Gemini key — or switch on Demo mode to explore.</span></span><${t} name="chevron-right" /></button>`:null}
     <${L} where="home" />
 

@@ -27,7 +27,7 @@ import{useEffect as A,useState as f}from"preact/hooks";import{html as o,Icon as 
       ${c?o`<${L} icon="trash-2" title="Remove key" onClick=${u} />`:null}</div>
     <a class="tiny" href=${t.get} target="_blank" rel="noopener noreferrer">Get a key ↗</a>
   </div>`}function ae({settings:t,status:l}){const[r,i]=f(t.roles||{}),[n,c]=f({}),[p,h]=f(!1);A(()=>{for(const a of D)l?.ai?.providers?.[a.id]?.configured&&x(`/api/models/${a.id}`).then(v=>c(m=>({...m,[a.id]:v.models||[]}))).catch(()=>{})},[l?.ai]);const d=(a,v)=>{i({...r,[a]:{...r[a],...v}}),h(!0)},[e,u]=R(async()=>{S({settings:await N("/api/settings",{roles:r})}),h(!1),C("Role models saved",{kind:"success"})},[r]),g=l?.roles||{};return o`<div class="col gap-s">
-    <p class="tiny faint">Each studio role can run on a different provider and model. Claude calls use server-side model fallbacks, so a run continues on a fallback model if the chosen one is unavailable.</p>
+    <p class="tiny faint">Each studio role can run on a different provider and model. A role whose provider has no key runs on the AI you connected, with a model picked for it. Claude calls use server-side model fallbacks, so a run continues on a fallback model if the chosen one is unavailable.</p>
     ${Object.entries(r).map(([a,v])=>o`<div class="glass pad col gap-s" key=${a}>
       <div class="row between"><b class="small">${g[a]?.label||a}</b><span class="tiny faint ellipsis" style="max-width:60%">${g[a]?.description||""}</span></div>
       <div class="row gap-s wrap">
@@ -71,7 +71,8 @@ import{useEffect as A,useState as f}from"preact/hooks";import{html as o,Icon as 
       </${$}>
 
       <${$} id="ai" title="AI providers" icon="brain-circuit" open=${i==="ai"}>
-        ${r?.demo?o`<div class="glass pad small" style="border-color:color-mix(in srgb,var(--warn) 40%,transparent)"><b>Demo mode is on.</b> Builds use built-in templates so you can try the whole studio without a key. To build for real, ${B?"add your Claude API key below":o`connect Claude below (or run <code>ant auth login</code>)`}, then switch Demo mode off.</div>`:null}
+        ${r?.demo?o`<div class="glass pad small" style="border-color:color-mix(in srgb,var(--warn) 40%,transparent)"><b>Demo mode is on.</b> Builds use built-in templates so you can try the whole studio without a key. To build for real, ${B?"add an AI key below":o`connect an AI below (for Claude you can also run <code>ant auth login</code>)`}, then switch Demo mode off.</div>`:null}
+        <p class="small muted">Connect any one of them and every step of a build uses it. Claude is the default.</p>
         ${D.map(e=>o`<${se} key=${e.id} p=${e} settings=${l} status=${r} />`)}
         ${B?o`<p class="tiny faint">Keys are stored only in this browser, on this device, and never sent to generated apps. AI calls go straight from this browser to the provider. Give the studio its own key with a monthly spend limit, and remove it before you hand this device to someone else.</p>`:o`<p class="tiny faint">Keys are stored only on this computer (data/settings.json) and never sent to generated apps. For Claude you can also sign in from a terminal with <code>ant auth login</code> or set ANTHROPIC_API_KEY.</p>`}
         <${s} title="Demo mode" hint="Use built-in templates instead of AI calls"><${y} on=${!!l.demoMode} onChange=${e=>n({demoMode:e},e?"Demo mode on":"Demo mode off")} /></${s}>

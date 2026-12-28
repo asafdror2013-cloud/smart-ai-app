@@ -44,7 +44,7 @@ import{useEffect as x,useState as h}from"preact/hooks";import{html as t,Icon as 
       ${s.status==="failed"||s.status==="interrupted"?t`<div class="glass pad" style="border-color:color-mix(in srgb,var(--bad) 40%,transparent)">
         <b style="color:var(--bad)">${s.status==="interrupted"?"Interrupted":"Something went wrong"}</b><p class="small mt">${s.error}</p>
         <div class="row mt">${["build","iterate","evolve"].includes(s.kind)?t`<${i} kind="primary" icon="refresh-cw" busy=${P} onClick=${N}>Resume</${i}>`:null}
-          ${/key|credential|Settings/i.test(s.error||"")?t`<${i} icon="settings" onClick=${()=>$("/settings")}>Settings</${i}>`:null}</div></div>`:null}
+          ${/key|credential|Settings/i.test(s.error||"")?t`<${i} icon="settings" onClick=${()=>$("/settings?section=ai")}>Settings</${i}>`:null}</div></div>`:null}
 
       ${s.status==="done"&&["build","iterate","evolve"].includes(s.kind)&&g?t`<div class="glass pad-l edge neon col center">
         <div class="caps">Your standalone app is ready</div><h2>${g.name}</h2>

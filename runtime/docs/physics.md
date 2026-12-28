@@ -1,0 +1,5 @@
+# Physics (optional — only when the design needs real rigid-body physics)
+- 3D: Rapier — `import RAPIER from 'rapier'; await RAPIER.init(); const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });`
+  bodies: `world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x, y, z))`, colliders: `world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setRestitution(0.2), body)`; character controller: `world.createCharacterController(0.01)`; step in the fixed update: `world.timestep = dt; world.step();` then copy `body.translation()` / `body.rotation()` into the ModelKit instance.
+- 2D: Matter.js — `import Matter from 'matter'; const { Engine, Bodies, Composite, Body, Events } = Matter; const engine = Engine.create(); Composite.add(engine.world, [Bodies.rectangle(x, y, w, h, { isStatic: true })]);` step with `Engine.update(engine, dt * 1000)` inside the fixed update; draw bodies with SpriteKit.
+- Set `"physics": "rapier"` or `"physics": "matter"` in the game plan so the studio bundles the engine (Rapier adds ~4 MB to the offline cache — use GameKit's overlap helpers for simple arcade collisions instead).

@@ -1,0 +1,106 @@
+{
+  "id": "/smart-ai-app/",
+  "name": "Smart AI Studio",
+  "short_name": "Smart AI",
+  "description": "Capture ideas by voice, text, sketch and camera — an AI studio turns them into installable apps, games and media.",
+  "start_url": "/smart-ai-app/?source=pwa",
+  "scope": "/smart-ai-app/",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "categories": [
+    "productivity",
+    "developer",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/smart-ai-app/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/smart-ai-app/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/smart-ai-app/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Talk to the studio",
+      "short_name": "Talk",
+      "url": "/smart-ai-app/?talk=1",
+      "icons": [
+        {
+          "src": "/smart-ai-app/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Voice idea",
+      "short_name": "Voice",
+      "url": "/smart-ai-app/?capture=voice",
+      "icons": [
+        {
+          "src": "/smart-ai-app/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Quick note",
+      "short_name": "Note",
+      "url": "/smart-ai-app/?capture=text",
+      "icons": [
+        {
+          "src": "/smart-ai-app/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Sketch & Snap",
+      "short_name": "Sketch",
+      "url": "/smart-ai-app/?capture=sketch",
+      "icons": [
+        {
+          "src": "/smart-ai-app/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Camera scanner",
+      "short_name": "Scan",
+      "url": "/smart-ai-app/studio/scan",
+      "icons": [
+        {
+          "src": "/smart-ai-app/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "share_target": {
+    "action": "/smart-ai-app/share-target",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}

@@ -95,12 +95,28 @@
   ],
   "share_target": {
     "action": "/smart-ai-app/share-target",
-    "method": "GET",
-    "enctype": "application/x-www-form-urlencoded",
+    "method": "POST",
+    "enctype": "multipart/form-data",
     "params": {
       "title": "title",
       "text": "text",
-      "url": "url"
+      "url": "url",
+      "files": [
+        {
+          "name": "files",
+          "accept": [
+            "image/*",
+            "text/*",
+            "application/pdf",
+            "application/json",
+            ".txt",
+            ".md",
+            ".csv",
+            ".ics",
+            ".vcf"
+          ]
+        }
+      ]
     }
   }
 }

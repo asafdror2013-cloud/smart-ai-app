@@ -6,14 +6,15 @@
 //    from IndexedDB too, so an app can be installed on its own.
 //  • GET requests to api/… (images, media, downloads that the studio links to) are answered by the studio
 //    window that runs the backend, over a BroadcastChannel. Nothing under api/ is ever cached.
-const VERSION = 'c09a9e7e8c6d';
-const PRECACHE = ["backend.js","boot.js","css/studio.css","host.html","host.js","icons/icon-192.png","icons/icon-512.png","icons/maskable-192.png","icons/maskable-512.png","index.html","js/app.js","js/lib/api.js","js/lib/base.js","js/lib/claude.js","js/lib/install-plan.js","js/lib/jarvis.js","js/lib/live.js","js/lib/media.js","js/lib/router.js","js/lib/runs.js","js/lib/sound.js","js/lib/speech.js","js/lib/store.js","js/lib/util.js","js/lib/voice-intents.js","js/lib/voice.js","js/ui/capture.js","js/ui/charts.js","js/ui/concierge.js","js/ui/gallery.js","js/ui/install.js","js/ui/kinetic.js","js/ui/kit.js","js/ui/mascot.js","js/ui/player.js","js/ui/sketch.js","js/views/compass.js","js/views/home.js","js/views/ideas.js","js/views/ops.js","js/views/project.js","js/views/results.js","js/views/run.js","js/views/settings.js","js/views/side-beats.js","js/views/side-renderers.js","js/views/side.js","js/views/studio.js","js/views/tools.js","js/views/venture.js","lazy-files.json","manifest.webmanifest","runtime/appkit.css","runtime/appkit.js","runtime/artkit.css","runtime/artkit.js","runtime/bridge.js","runtime/docs/appkit.md","runtime/docs/artkit.md","runtime/docs/gamekit.md","runtime/docs/hubkit.md","runtime/docs/modelkit.md","runtime/docs/physics.md","runtime/docs/spritekit.md","runtime/gamekit.js","runtime/hubkit.css","runtime/hubkit.js","runtime/modelkit.js","runtime/pwa.js","runtime/spritekit.js","static-pack.json","vendor/fonts/inter/inter-latin-wght-normal.woff2","vendor/fonts/jetbrains-mono/jetbrains-mono-latin-wght-normal.woff2","vendor/htm.js","vendor/preact-hooks.js","vendor/preact.js","vendor/sprite.svg","vendor/three.core.js","vendor/three.module.js"];
+const VERSION = '3cec7c1f96c6';
+const PRECACHE = ["backend.js","boot.js","css/studio.css","host.html","host.js","icons/icon-192.png","icons/icon-512.png","icons/maskable-192.png","icons/maskable-512.png","index.html","js/app.js","js/lib/api.js","js/lib/base.js","js/lib/claude.js","js/lib/install-plan.js","js/lib/jarvis.js","js/lib/live.js","js/lib/media.js","js/lib/phone.js","js/lib/phonekit.js","js/lib/router.js","js/lib/runs.js","js/lib/sound.js","js/lib/speech.js","js/lib/store.js","js/lib/util.js","js/lib/voice-intents.js","js/lib/voice.js","js/ui/capture.js","js/ui/charts.js","js/ui/concierge.js","js/ui/gallery.js","js/ui/install.js","js/ui/kinetic.js","js/ui/kit.js","js/ui/mascot.js","js/ui/player.js","js/ui/sketch.js","js/views/chat.js","js/views/chats.js","js/views/compass.js","js/views/home.js","js/views/ideas.js","js/views/ops.js","js/views/project.js","js/views/results.js","js/views/run.js","js/views/settings.js","js/views/side-beats.js","js/views/side-renderers.js","js/views/side.js","js/views/studio.js","js/views/tools.js","js/views/venture.js","lazy-files.json","manifest.webmanifest","runtime/appkit.css","runtime/appkit.js","runtime/artkit.css","runtime/artkit.js","runtime/bridge.js","runtime/docs/appkit.md","runtime/docs/artkit.md","runtime/docs/gamekit.md","runtime/docs/hubkit.md","runtime/docs/modelkit.md","runtime/docs/physics.md","runtime/docs/spritekit.md","runtime/gamekit.js","runtime/hubkit.css","runtime/hubkit.js","runtime/modelkit.js","runtime/pwa.js","runtime/spritekit.js","static-pack.json","vendor/fonts/inter/inter-latin-wght-normal.woff2","vendor/fonts/jetbrains-mono/jetbrains-mono-latin-wght-normal.woff2","vendor/htm.js","vendor/preact-hooks.js","vendor/preact.js","vendor/sprite.svg","vendor/three.core.js","vendor/three.module.js"];
 const SCOPE = new URL(self.registration.scope);
 const BASE = SCOPE.pathname;
 const SHELL = `smartai-shell-${VERSION}`;
 const STATIC = 'smartai-static';
 const CHANNEL = 'smartai-backend-v1';
 const PRECACHED = new Set(PRECACHE.map((p) => BASE + p));
+const SHARE_BASE = BASE;
 const SW_ID = `sw-${VERSION}-${Math.random().toString(36).slice(2)}`;
 
 self.addEventListener('install', (event) => {
@@ -38,8 +39,9 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (req.method === 'POST' && url.origin === SCOPE.origin && url.pathname === `${BASE}share-target`) { event.respondWith(receiveShare(req)); return; }
+  if (req.method !== 'GET') return;
   if (url.origin !== SCOPE.origin || !url.pathname.startsWith(BASE)) return;
   const rel = url.pathname.slice(BASE.length);
   if (rel === 'api' || rel.startsWith('api/')) { event.respondWith(api(event, url, rel)); return; }
@@ -180,4 +182,34 @@ async function api(event, url, rel) {
   out.set('x-content-type-options', 'nosniff');
   out.set('cache-control', 'no-store');
   return new Response(status === 204 || status === 304 ? null : res.body, { status, headers: out });
+}
+
+// ------------------------------------------------------------------ shared to the studio
+// The installed studio is in the phone's share sheet (manifest share_target). What another app shares
+// arrives as a form post; it waits in a cache until the studio opens and Compass takes it.
+const SHARE_CACHE = 'smartai-share';
+async function receiveShare(req) {
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const key = (name) => new URL(`${SHARE_BASE}__share/${id}/${name}`, self.location.origin).href;
+  const back = (q) => Response.redirect(new URL(`${SHARE_BASE}share-target?${q}`, self.location.origin).href, 303);
+  try {
+    const form = await req.formData();
+    const cache = await caches.open(SHARE_CACHE);
+    for (const k of await cache.keys()) { // a share nobody opened within a day is dropped
+      const m = k.url.match(/__share\/([a-z0-9]+)\//);
+      if (!m || Date.now() - parseInt(m[1].slice(0, 8), 36) > 86_400_000) await cache.delete(k);
+    }
+    const files = [];
+    for (const f of form.getAll('files')) {
+      if (typeof f === 'string' || !f.size || f.size > 25 * 1024 * 1024 || files.length >= 6) continue;
+      const fk = `f${files.length}`;
+      await cache.put(key(fk), new Response(f, { headers: { 'content-type': f.type || 'application/octet-stream' } }));
+      files.push({ key: fk, name: String(f.name || fk).slice(0, 120), type: f.type || '' });
+    }
+    const meta = { title: String(form.get('title') || '').slice(0, 500), text: String(form.get('text') || '').slice(0, 20_000), url: String(form.get('url') || '').slice(0, 2000), files };
+    await cache.put(key('meta.json'), new Response(JSON.stringify(meta), { headers: { 'content-type': 'application/json' } }));
+    return back(`shared=${id}`);
+  } catch {
+    return back('failed=1');
+  }
 }
